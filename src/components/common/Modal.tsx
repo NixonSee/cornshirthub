@@ -1,0 +1,68 @@
+"use client";
+
+import { X } from "lucide-react";
+import { ReactNode, useEffect } from "react";
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  actions: ReactNode;
+  wide?: boolean;
+  className?: string;
+  showCloseButton?: boolean;
+}
+
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  actions,
+  wide = false,
+  className = "",
+  showCloseButton = false,
+}: ModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className={[
+          "modal-card",
+          wide ? "wide" : "",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2>{title}</h2>
+        {showCloseButton ? (
+          <button
+            type="button"
+            className="modal-close-button"
+            aria-label="Close modal"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" size={18} />
+          </button>
+        ) : null}
+        <div className="modal-body">{children}</div>
+        <div className="modal-actions">{actions}</div>
+      </div>
+    </div>
+  );
+}
